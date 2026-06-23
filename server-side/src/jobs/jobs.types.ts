@@ -39,8 +39,11 @@ export type JobSummary = {
   error: number;
 };
 
-export const FINAL_JOB_STATUSES: ReadonlySet<JobStatus> = new Set([
+export const FINAL_JOB_STATUSES: JobStatus[] = [
   'completed',
   'cancelled',
   'failed',
-]);
+];
+
+export const isFinalStatus = (status: JobStatus): boolean =>
+  FINAL_JOB_STATUSES.includes(status);

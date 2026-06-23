@@ -1,10 +1,9 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { FINAL_JOB_STATUSES, Job, JobSummary, UrlCheck } from './jobs.types';
+import { isFinalStatus, Job, JobSummary, UrlCheck } from './jobs.types';
 
 const MAX_CONCURRENCY = 5;
 const MAX_DELAY_MS = 10_000;
-/** Per-request timeout for the HEAD probe (excludes the artificial delay). */
 const REQUEST_TIMEOUT_MS = 15_000;
 
 @Injectable()
@@ -48,7 +47,7 @@ export class JobsService {
 
   cancel(id: string): Job {
     const job = this.findOne(id);
-    if (FINAL_JOB_STATUSES.has(job.status)) {
+    if (isFinalStatus(job.status)) {
       return job;
     }
 
@@ -104,7 +103,6 @@ export class JobsService {
       const workerCount = Math.min(MAX_CONCURRENCY, job.urls.length);
       await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
-      // cancel() already set the final status when aborted.
       if (!signal.aborted) {
         job.status = 'completed';
       }
