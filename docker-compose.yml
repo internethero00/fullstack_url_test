@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./server-side
+    container_name: url-check-backend
+    environment:
+      - PORT=3000
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./client-side
+    container_name: url-check-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
