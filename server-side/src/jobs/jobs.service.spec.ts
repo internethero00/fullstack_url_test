@@ -12,7 +12,7 @@ describe('JobsService', () => {
       status: 200,
       statusText: 'OK',
       ok: true,
-    }) as unknown as typeof fetch;
+    });
   });
 
   afterEach(() => {
@@ -50,7 +50,7 @@ describe('JobsService', () => {
   it('marks failed requests as error with a message', async () => {
     global.fetch = jest
       .fn()
-      .mockRejectedValue(new Error('getaddrinfo ENOTFOUND')) as unknown as typeof fetch;
+      .mockRejectedValue(new Error('getaddrinfo ENOTFOUND'));
 
     const id = service.create(['https://nope.invalid']);
     await waitFor(() => service.findOne(id).status === 'completed');
@@ -66,9 +66,7 @@ describe('JobsService', () => {
 
     expect(job.status).toBe('cancelled');
     expect(
-      job.urls.every(
-        (u) => u.status === 'cancelled' || u.status === 'success',
-      ),
+      job.urls.every((u) => u.status === 'cancelled' || u.status === 'success'),
     ).toBe(true);
   });
 
